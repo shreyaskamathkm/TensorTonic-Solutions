@@ -8,8 +8,13 @@ def dropout(
     """
     Returns (output, dropout_pattern) as NumPy arrays matching the shape of x.
     """
-    x  = np.asarray(x)
+    x = np.asarray(x)
+
     rng = rng if isinstance(rng, np.random.Generator) else np.random.default_rng(0)
-    keep = 1- p
-    mask = (rng.random(x.shape) < keep).astype(float) / keep
-    return x * mask , mask
+
+    scale = 1 / (1-p)
+
+    keep = 1-p
+
+    mask = np.where(rng.random(x.shape)< keep, scale, 0)
+    return x * mask, mask
